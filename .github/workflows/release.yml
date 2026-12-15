@@ -43,7 +43,7 @@ jobs:
     permissions:
       contents: write # the GitHub release
     env:
-      ZIP: unwrap-for-github-${{ needs.version.outputs.version }}.zip
+      PACKAGE: unwrap-for-github-${{ needs.version.outputs.version }}.zip
     steps:
       - uses: actions/checkout@v5
         with:
@@ -52,16 +52,16 @@ jobs:
         with:
           node-version: 22
       - name: Zip the extension
-        run: cd extension && zip -r -X "../$ZIP" .
+        run: cd extension && zip -r -X "../$PACKAGE" .
       # Skipped when a re-run finds it already made, so a failed store upload can be run again.
       - name: GitHub release
         run: |
           gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 ||
-            gh release create "$GITHUB_REF_NAME" "$ZIP" --title "$GITHUB_REF_NAME" --generate-notes
+            gh release create "$GITHUB_REF_NAME" "$PACKAGE" --title "$GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Upload to the Chrome Web Store and submit for review
-        run: node scripts/publish-store.mjs "$ZIP"
+        run: node scripts/publish-store.mjs "$PACKAGE"
         env:
           CWS_SERVICE_ACCOUNT_KEY: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
           CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
