@@ -1,0 +1,147 @@
+/* Every rule that changes GitHub's page hangs off html.unwrap-on, so switching takes
+   effect without a reload. */
+
+/* ---- GitHub's current diff view ---- */
+
+/* Diff parts are found by GitHub's data attributes (pull requests) or class names
+   (commits); its generated class names (diffTextInner__YYVuoH) are a fallback. */
+html.unwrap-on td:is([data-diff-cell="text"], .diff-text-cell, [class*="diffTextCell__"]),
+html.unwrap-on td:is([data-diff-cell="text"], .diff-text-cell, [class*="diffTextCell__"]) code,
+html.unwrap-on td:is([data-diff-cell="hunk"], .diff-hunk-cell, [class*="diffHunkCell__"]) code,
+html.unwrap-on td:is([data-diff-cell="hunk"], .diff-hunk-cell, [class*="diffHunkCell__"]) code *,
+html.unwrap-on :is([data-diff-text-inner], .diff-text-inner, [class*="diffTextInner__"]),
+html.unwrap-on :is([data-diff-text-inner], .diff-text-inner, [class*="diffTextInner__"]) * {
+  white-space: pre !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
+html.unwrap-on :is([data-diff-text-inner], .diff-text-inner, [class*="diffTextInner__"]) {
+  overflow: visible !important;
+}
+
+html.unwrap-on
+  table:is([data-diff-anchor], [class*="diffLines__"])
+  td:is([data-diff-cell="hunk"], .diff-hunk-cell, [class*="diffHunkCell__"]) {
+  overflow: hidden !important;
+}
+
+/* Split view (a row with two code cells) keeps GitHub's fixed 50/50 layout, which
+   Refined GitHub would switch to auto, sizing each side by its longest line. */
+html.unwrap-on
+  table:is([data-diff-anchor], [class*="diffLines__"]):has(
+    tr
+      > td:is([data-diff-cell="text"], .diff-text-cell, [class*="diffTextCell__"])
+      ~ td:is([data-diff-cell="text"], .diff-text-cell, [class*="diffTextCell__"])
+  ) {
+  table-layout: fixed !important;
+  width: 100% !important;
+}
+
+/* Each code line clips at its own edges (so it never covers the line numbers or the
+   comment button) and is scrolled by the extension. hidden, not auto: users can't
+   scroll it themselves, so Chrome doesn't make every line a Tab stop. */
+html.unwrap-on td[data-unwrap-col] :is([data-diff-text-inner], .diff-text-inner, [class*="diffTextInner__"]) {
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+}
+
+/* Every line of a column gets the column's scroll range (--unwrap-w, its longest
+   line), so short lines move in step with long ones. A 1px block that gives its
+   height back: Chrome ignores a 0px one when it sizes the range. */
+html.unwrap-on td[data-unwrap-col] :is([data-diff-text-inner], .diff-text-inner, [class*="diffTextInner__"])::after {
+  content: "";
+  display: block;
+  width: var(--unwrap-w, 0px);
+  height: 1px;
+  margin-bottom: -1px;
+}
+html.unwrap-on td[data-unwrap-col="0"] {
+  --unwrap-w: var(--unwrap-w0, 0px);
+}
+html.unwrap-on td[data-unwrap-col="1"] {
+  --unwrap-w: var(--unwrap-w1, 0px);
+}
+html.unwrap-on td[data-unwrap-col="2"] {
+  --unwrap-w: var(--unwrap-w2, 0px);
+}
+html.unwrap-on td[data-unwrap-col="3"] {
+  --unwrap-w: var(--unwrap-w3, 0px);
+}
+
+/* Things brought into view (Tab focus, find in page) stop above the scrollbar strip. */
+html.unwrap-on
+  table:is([data-diff-anchor], [class*="diffLines__"])
+  :is(a, button, input, select, textarea, summary, [tabindex]) {
+  scroll-margin-bottom: calc(var(--unwrap-bar-h, 0px) + 2px);
+}
+
+/* The scrollbar strip under each file, pinned to the bottom of the view. */
+.unwrap-bar {
+  display: none;
+}
+html.unwrap-on .unwrap-bar {
+  display: block;
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  background: var(--bgColor-default, Canvas);
+  border-top: 1px solid var(--borderColor-muted, rgb(128 128 128 / 30%));
+}
+html.unwrap-on .unwrap-bar.unwrap-idle {
+  display: none;
+}
+.unwrap-track {
+  position: absolute;
+  top: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.unwrap-track.unwrap-idle {
+  visibility: hidden;
+}
+.unwrap-spacer {
+  height: 1px;
+}
+
+/* Middle-click autoscroll: a layer over the page carries the cursor and the origin
+   marker, so changing the cursor restyles the layer only. */
+.unwrap-autoscroll-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  cursor: all-scroll;
+  user-select: none;
+}
+.unwrap-autoscroll-icon {
+  position: fixed;
+  width: 27px;
+  height: 27px;
+  margin: -13.5px 0 0 -13.5px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 27'%3E%3Cg fill='%23505050'%3E%3Cpath d='M13.5 3.5l4 4.5h-8z'/%3E%3Cpath d='M13.5 23.5l4-4.5h-8z'/%3E%3Cpath d='M3.5 13.5l4.5-4v8z'/%3E%3Cpath d='M23.5 13.5l-4.5-4v8z'/%3E%3Ccircle cx='13.5' cy='13.5' r='2'/%3E%3C/g%3E%3C/svg%3E")
+    center / 27px 27px no-repeat;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
+  opacity: 0.9;
+}
+
+/* ---- GitHub's classic diff view (older pages) ---- */
+
+html.unwrap-on .blob-code-inner,
+html.unwrap-on .blob-code-inner * {
+  white-space: pre !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
+html.unwrap-on table.diff-table:has(.blob-code-inner) {
+  table-layout: auto !important;
+}
+
+/* Each file scrolls sideways in its own box instead of widening the page. */
+html.unwrap-on :is(.js-blob-wrapper, .blob-wrapper) {
+  overflow-x: auto !important;
+  contain: inline-size;
+}

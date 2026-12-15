@@ -1,0 +1,21 @@
+{
+  "name": "unwrap-for-github",
+  "private": true,
+  "description": "Chrome extension: long lines in GitHub diffs stay on one line and scroll sideways.",
+  "license": "MIT",
+  "scripts": {
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write . && eslint --fix .",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed --workers=1",
+    "icons": "node scripts/render-icons.mjs",
+    "screenshots": "node scripts/store-screenshots.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.0",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2"
+  }
+}

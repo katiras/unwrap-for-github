@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Unwrap for GitHub",
+  "version": "1.0.0",
+  "description": "Long lines in GitHub diffs stay on one line and scroll sideways, each side of a split diff on its own.",
+  "minimum_chrome_version": "121",
+  "permissions": ["storage"],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Unwrap for GitHub",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://github.com/*", "https://gist.github.com/*"],
+      "css": ["content/unwrap.css"],
+      "js": [
+        "content/dom.js",
+        "content/settings.js",
+        "content/files.js",
+        "content/autoscroll.js",
+        "content/scrolling.js",
+        "content/tracker.js",
+        "content/menu.js",
+        "content/main.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
