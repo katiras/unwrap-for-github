@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Unwrap for GitHub",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Long lines in GitHub diffs stay on one line and scroll sideways, each side of a split diff on its own.",
   "minimum_chrome_version": "121",
   "permissions": ["storage"],
