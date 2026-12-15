@@ -6,11 +6,6 @@ What to enter in the developer dashboard, tab by tab. The images are in this fol
 ## Package
 
 The first version is uploaded by hand; the release workflow uploads the later ones (see the README's "Releasing").
-Zip the contents of `extension/`, so that `manifest.json` is at the zip's root:
-
-```powershell
-Compress-Archive -Path extension\* -DestinationPath unwrap-for-github-1.0.0.zip
-```
 
 ## Store listing
 

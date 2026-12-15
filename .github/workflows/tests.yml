@@ -1,11 +1,12 @@
-name: CI
+name: Tests
 
 # The tests open real github.com pages: the weekly run shows when GitHub changes its markup. It also runs by hand
-# (Actions → CI → Run workflow), not on pushes.
+# (Actions → Tests → Run workflow) and as the release workflow's tests, not on pushes.
 on:
   schedule:
     - cron: "0 6 * * 1" # Mondays, 06:00 UTC
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -15,12 +16,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run lint
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - if: failure()

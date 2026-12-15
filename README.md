@@ -17,7 +17,10 @@ Line numbers, hunk headers and comment buttons stay where GitHub puts them. Work
 
 ## Install
 
-Needs Chrome 121 or later.
+Needs Chrome 121 or later. Install it from the
+[Chrome Web Store](https://chromewebstore.google.com/detail/unwrap-for-github/hindhdjebggcafamiljimclnjkccndpe).
+
+To run it from this repository instead:
 
 1. Download or clone this repository.
 2. Open `chrome://extensions` and turn on **Developer mode**.
@@ -66,8 +69,8 @@ The tests run the real extension in Chromium on real, signed-out GitHub pages th
 requests in public repositories, and an old gist, listed in `test/harness.js`. They cover every page where GitHub shows
 a diff to signed-out visitors: commit pages in GitHub's current diff view, and pull requests, their single commits,
 comparisons, review comments, gist revisions and wiki edits in the classic view. Any error the extension throws fails a
-test. A run needs the network; CI runs them every Monday and when started by hand, so a change in GitHub's markup shows
-up as a failed run. Branded Chrome no longer loads unpacked extensions from the command line, so the tests use
+test. A run needs the network; CI runs them on a schedule and when started by hand, so a change in GitHub's markup
+shows up as a failed run. Branded Chrome no longer loads unpacked extensions from the command line, so the tests use
 Playwright's Chromium.
 
 The current pull-request view needs a signed-in account, which the tests don't use: after GitHub changes it, check a
@@ -93,8 +96,8 @@ git tag v1.0.1
 git push origin v1.0.1
 ```
 
-The release workflow checks that the tag matches the manifest, runs lint and the tests, uploads the zip to the Chrome
-Web Store, submits it for review and makes a GitHub release with the zip. Google's review decides when it goes live.
+The release workflow checks that the tag matches the manifest, runs lint and the tests, makes a GitHub release with the
+zip, then uploads the zip to the Chrome Web Store and submits it for review. Google's review decides when it goes live.
 
 One-time setup:
 

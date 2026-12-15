@@ -1,49 +1,68 @@
 name: Release
 
-# Pushing a tag like v1.0.1 checks the build, submits it to the Chrome Web Store for review, and makes a GitHub
-# release with the zip. The README's "Releasing" section lists the secrets it needs.
+# Pushing a tag like v1.0.1 checks the build, makes a GitHub release with the zip, and submits it to the Chrome Web
+# Store for review. The README's "Releasing" section lists the secrets it needs.
 on:
   push:
     tags: ["v*"]
 
 permissions:
-  contents: write # the GitHub release
+  contents: read
 
 jobs:
-  release:
+  version:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.manifest.outputs.version }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
         with:
-          node-version: 22
-          cache: npm
+          persist-credentials: false
       - name: The tag matches the manifest's version
+        id: manifest
         run: |
-          version=$(node -p 'require("./extension/manifest.json").version')
+          version=$(jq -r .version extension/manifest.json)
           if [ "$GITHUB_REF_NAME" != "v$version" ]; then
             echo "::error::Tag $GITHUB_REF_NAME, but manifest.json says $version"
             exit 1
           fi
-          echo "ZIP=unwrap-for-github-$version.zip" >> "$GITHUB_ENV"
-      - run: npm ci
-      - run: npm run lint
-      - run: npx playwright install --with-deps chromium
-      - run: npm test
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  lint:
+    needs: version
+    uses: ./.github/workflows/lint.yml
+
+  test:
+    needs: version
+    uses: ./.github/workflows/tests.yml
+
+  # Installs no packages, so no dependency's code runs where the zip is made and published.
+  release:
+    needs: [version, lint, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the GitHub release
+    env:
+      ZIP: unwrap-for-github-${{ needs.version.outputs.version }}.zip
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
       - name: Zip the extension
         run: cd extension && zip -r -X "../$ZIP" .
+      # Skipped when a re-run finds it already made, so a failed store upload can be run again.
+      - name: GitHub release
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" "$ZIP" --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Upload to the Chrome Web Store and submit for review
         run: node scripts/publish-store.mjs "$ZIP"
         env:
           CWS_SERVICE_ACCOUNT_KEY: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
           CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
           CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
-      - name: GitHub release
-        run: gh release create "$GITHUB_REF_NAME" "$ZIP" --title "$GITHUB_REF_NAME" --generate-notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results
-          path: test-results/
