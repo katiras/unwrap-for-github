@@ -66,7 +66,7 @@ The tests run the real extension in Chromium on real, signed-out GitHub pages th
 requests in public repositories, and an old gist, listed in `test/harness.js`. They cover every page where GitHub shows
 a diff to signed-out visitors: commit pages in GitHub's current diff view, and pull requests, their single commits,
 comparisons, review comments, gist revisions and wiki edits in the classic view. Any error the extension throws fails a
-test. A run needs the network; CI runs the tests on every change and every Monday, so a change in GitHub's markup shows
+test. A run needs the network; CI runs them every Monday and when started by hand, so a change in GitHub's markup shows
 up as a failed run. Branded Chrome no longer loads unpacked extensions from the command line, so the tests use
 Playwright's Chromium.
 
@@ -89,8 +89,8 @@ window.
 Bump `version` in `extension/manifest.json`, then push a matching tag:
 
 ```sh
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
 The release workflow checks that the tag matches the manifest, runs lint and the tests, uploads the zip to the Chrome

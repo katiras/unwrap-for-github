@@ -92,7 +92,7 @@ test.describe("middle-click autoscroll", () => {
           "a link": () => document.querySelector('a[href*="/commit/"]'),
           "a file with only short lines": () => window.__t.table(0).querySelector('td[data-unwrap-col="0"]'),
         }[name]();
-        el.scrollIntoView({ block: "center" });
+        el.scrollIntoView({ block: "center", behavior: "instant" });
         if (el.matches("a")) el.addEventListener("auxclick", (e) => e.preventDefault(), { once: true }); // no new tab
         const r = el.getBoundingClientRect();
         return { x: Math.round(r.left + 5), y: Math.round(r.top + r.height / 2) };

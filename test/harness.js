@@ -203,12 +203,13 @@ class GitHub {
     await this.page.waitForTimeout(ms);
     await this.t("frames", 2);
   }
-  // A file at the top of the view, then the page scrolled on by dy.
+  // A file at the top of the view, then the page scrolled on by dy. Instant, past GitHub's smooth scrolling: the
+  // test goes on from there at once.
   toTop(i, dy = 0) {
     return this.page.evaluate(
       ([i, dy]) => {
-        window.__t.table(i).scrollIntoView({ block: "start" });
-        window.scrollBy(0, dy);
+        window.__t.table(i).scrollIntoView({ block: "start", behavior: "instant" });
+        window.scrollBy({ top: dy, behavior: "instant" });
       },
       [i, dy],
     );
@@ -307,6 +308,8 @@ const test = base.extend({
         channel: "chromium", // full Chromium: the headless shell cannot run extensions
         headless, // --headed shows it
         viewport: { width: 1280, height: 800 },
+        // As most people have it, whatever this machine's setting: GitHub then scrolls the page smoothly.
+        reducedMotion: "no-preference",
         args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],
       });
       await context.addInitScript(pageHelpers);

@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a tag like v1.2.0 checks the build, submits it to the Chrome Web Store for review, and makes a GitHub
+# Pushing a tag like v1.0.1 checks the build, submits it to the Chrome Web Store for review, and makes a GitHub
 # release with the zip. The README's "Releasing" section lists the secrets it needs.
 on:
   push:

@@ -44,8 +44,8 @@ async function show(file, positions, above = 70) {
   await page.evaluate(
     ([file, positions, above]) => {
       const table = document.querySelectorAll("table[data-diff-anchor]")[file];
-      table.scrollIntoView({ block: "start" });
-      window.scrollBy(0, -above);
+      table.scrollIntoView({ block: "start", behavior: "instant" });
+      window.scrollBy({ top: -above, behavior: "instant" });
       [...table.nextElementSibling.children].forEach((track, i) => (track.scrollLeft = positions[i] ?? 0));
     },
     [file, positions, above],
@@ -70,7 +70,7 @@ await page.keyboard.press("Escape");
 // 3. Unified view: a long changelog, every entry on one line.
 await open(LONG);
 await show(0, [0], 0);
-await page.evaluate(() => window.scrollBy(0, 900));
+await page.evaluate(() => window.scrollBy({ top: 900, behavior: "instant" }));
 await page.waitForTimeout(800);
 await shot("screenshot-3-unified.png");
 
